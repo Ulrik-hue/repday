@@ -87,6 +87,29 @@ summary{cursor:pointer;padding:12px}details .row{justify-content:center;gap:12px
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}.champion .ray,.pulse .dial:after{display:none}#feedback.show{opacity:1}}
 .repPR{display:inline-block;margin-left:7px;vertical-align:middle;color:var(--gold);background:#ffda8315;border-radius:6px;padding:3px 6px;font-size:.75rem;line-height:1.2;white-space:nowrap}
 #history{max-height:36dvh}
+aside,aside section{min-width:0}
+#collection:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:14px}
+.earned{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:.81rem;font-weight:650}
+#wins{background:var(--lime);color:#142010;padding:2px 6px;border-radius:20px}
+#medals{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#4b6340 transparent;padding:2px 0}
+#medals button{flex:none;min-height:34px;background:#253327;border:1px solid #405637;border-radius:10px;font-size:.81rem;color:var(--lime);padding:0 10px;gap:5px}
+#medals button:before{content:'✓';font-size:.75rem}
+#victory{display:none;pointer-events:none;position:fixed;inset:0;z-index:10;overflow:hidden;background:#090e1188;place-items:center}
+#victory.won{display:grid;animation:win 3.55s both}
+.award{position:relative;text-align:center;padding:26px 15px;width:min(86vw,340px);background:radial-gradient(ellipse at top,#34472d,#19201d 70%);border:1px solid #668357;border-radius:26px;box-shadow:0 16px 70px #0008;animation:rise .65s both}
+.seal{display:grid;place-items:center;background:var(--lime);color:#142210;font-weight:900;font-size:2rem;width:64px;height:64px;border-radius:50%;margin:0 auto 20px;box-shadow:0 0 0 6px #baff6622,0 0 36px #baff6644;animation:stamp .65s .15s both}
+.award small{letter-spacing:.15em;font-weight:750;color:var(--lime);font-size:.75rem}
+.award h2{font-size:2rem;letter-spacing:-1.3px;margin:4px 0}
+.award p{color:#d5dfd3}
+#sparks{position:absolute;top:50%;left:50%}
+#sparks span{position:absolute;width:6px;height:13px;border-radius:2px;background:var(--lime);animation:burst 1.65s var(--lag) both}
+#sparks span:nth-child(3n){background:var(--gold)}
+#sparks span:nth-child(4n){background:white;height:6px}
+@keyframes win{0%,100%{opacity:0}9%,86%{opacity:1}}
+@keyframes rise{from{transform:translateY(25px) scale(.8)}60%{transform:scale(1.03)}}
+@keyframes stamp{from{transform:scale(0) rotate(-35deg)}60%{transform:scale(1.18)}}
+@keyframes burst{0%{transform:rotate(var(--a)) translateY(0)}55%{opacity:1}100%{transform:translateY(35px) rotate(var(--a)) translateY(calc(var(--d) * 1.65)) rotate(330deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#sparks{display:none}}
 </style></head>
 <body><main><header><div class=brand><img src=icon.svg alt="">Repday</div><div class=streak><span id=best title="Personal record in a single set"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-4 1h8"/></svg><span id=pr></span></span><svg viewBox="0 0 24 24"><path d="M12 22c5 0 8-3 8-8 0-3-1-5-3-7 0 3-2 4-2 4 0-5-3-8-6-9 2 6-5 7-5 13 0 4 4 7 8 7Z"/><path d="M12 22c-5-2-2-6 0-8 1 3 6 5 0 8Z"/></svg><span id=streak></span></div></header>
 <div class=layout><section class=hero><div class=scene><canvas></canvas><div class=row><div><h1>Today</h1><p id=date></p></div><button id=goal><span id=target></span><svg viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg></button></div>
@@ -99,7 +122,7 @@ summary{cursor:pointer;padding:12px}details .row{justify-content:center;gap:12px
 <input id=slider type=range min=1 max=100 step=1 aria-label="Push-ups per set">
 <button id=custom class=primary>Log set</button></form></section>
 <aside><section><div class=row><h2 id=month></h2><div class=nav><button id=prev aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button id=next aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
-<div class=week><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div id=grid class=grid></div><div id=monthly><div class=row><span id=achievement></span><span id=score></span></div><div class=track><div id=fill></div></div></div><div class=legend><span><i class=done></i>Goal met</span><span><i class=partial></i>In progress</span><span><i class=outline></i>Today</span><span><i class=diamond></i>PR</span></div></section>
+<div class=week><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div id=grid class=grid></div><div id=monthly><div class=row><span id=achievement></span><span id=score></span></div><div class=track><div id=fill></div></div></div><div id=collection hidden><div class=earned><span>Perfect months</span><strong id=wins></strong></div><div id=medals></div></div><div class=legend><span><i class=done></i>Goal met</span><span><i class=partial></i>In progress</span><span><i class=outline></i>Today</span><span><i class=diamond></i>PR</span></div></section>
 <section class=log><div class=row><h2>Today’s sets</h2><small id=number></small></div><div id=sets></div></section></aside></div><details><summary>Backup &amp; restore</summary>
 <p>Sets and goals are stored only in this browser. Save a copy before clearing site data or changing phones.</p>
 <div class=row><button id=backup>Save backup</button><button id=restore>Restore file</button></div>
@@ -110,4 +133,5 @@ summary{cursor:pointer;padding:12px}details .row{justify-content:center;gap:12px
 <h2 id=deleteTitle>Delete this set?</h2><p id=deleteText></p>
 <div class=row><button id=cancelDelete autofocus>Cancel</button><button id=remove>Delete set</button></div></dialog>
 <div id=feedback role=status><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-4 1h8"/></svg><span id=message></span></div>
+<div id=victory role=status><div id=sparks aria-hidden=true></div><div class=award><div class=seal>✓</div><small>CONGRATULATIONS</small><h2>Perfect month!</h2><p id=victoryText></p></div></div>
 <script src=mountains.js></script><script src=app.js></script></body></html>

@@ -24,15 +24,62 @@ for(let i=0;i<24;i++){
  ray.style.setProperty('--angle',i*15+'deg')
  $('.dial').append(ray)
 }
+const perfectMonths=new Set()
+function updateMonths(){
+ const counts=new Map()
+ for(const k of Object.keys(data.days)){
+  if(k>today||total(k)<goal(k))continue
+  const m=k.slice(0,7)
+  counts.set(m,(counts.get(m)||0)+1)
+ }
+ perfectMonths.clear()
+ for(const m of [...counts.keys()].sort().reverse()){
+  const [year,num]=m.split('-').map(Number)
+  if(counts.get(m)===new Date(year,num,0).getDate())perfectMonths.add(m)
+ }
+ const list=el('medals')
+ el('collection').hidden=!perfectMonths.size
+ el('wins').textContent=perfectMonths.size
+ list.replaceChildren()
+ for(const m of perfectMonths){
+  const date=new Date(m+'-01T12:00')
+  const b=document.createElement('button')
+  b.textContent=format(date,{month:'short'})+' ’'+m.slice(2,4)
+  b.setAttribute('aria-label','View perfect month '+format(date,{month:'long',year:'numeric'}))
+  b.onclick=()=>{month=date;calendar()}
+  list.append(b)
+ }
+}
+function congratulate(m,record,n){
+ const date=new Date(m+'-01T12:00')
+ el('victoryText').textContent=format(date,{month:'long',year:'numeric'})+' · Every goal met'+(record?' · New PR '+n:'')
+ const sparks=el('sparks')
+ for(let i=0;i<36;i++){
+  const bit=document.createElement('span')
+  bit.style.setProperty('--a',i*137.5+'deg')
+  bit.style.setProperty('--d',(110+i%7*17)+'px')
+  bit.style.setProperty('--lag',(i%5*45)+'ms')
+  sparks.append(bit)
+ }
+ el('victory').className='won'
+ el('medals').scrollLeft=0
+}
 function clearFeedback(){
+ el('victory').className=''
+ el('sparks').replaceChildren()
  clearTimeout(feedbackTimer)
  $('main').classList.remove('pulse','champion')
  el('feedback').className=''
  el('message').textContent=''
 }
-function celebrate(k,n,record){
+function celebrate(k,n,record,won){
  clearFeedback()
  void el('feedback').offsetWidth
+ if(won){
+  congratulate(k.slice(0,7),record,n)
+  feedbackTimer=setTimeout(clearFeedback,3600)
+  return
+ }
  el('message').textContent=record?'New PR · '+n+' reps':'✓  +'+n+(n===1?' push-up':' push-ups')
  el('feedback').className=record?'show gold':'show'
  if(k===today)$('main').classList.add('pulse')
@@ -83,7 +130,7 @@ function render(){
  el('streak').textContent=streak+'-day streak'
  let size=sets(k).length
  el('number').textContent=size+(size===1?' set':' sets')
- computeRecords();entries('sets',k);calendar()
+ updateMonths();computeRecords();entries('sets',k);calendar()
 }
 function calendar(){
  let hits=0,days=0
@@ -120,9 +167,11 @@ function openForm(k){
  else{input.focus();input.select()}
 }
 function add(k,n){
+ const m=k.slice(0,7)
+ const wasPerfect=perfectMonths.has(m)
  const record=n>best;
  (data.days[k]??=[]).push({n,time:k===key(new Date())?new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''})
- if(save())celebrate(k,n,record)
+ if(save())celebrate(k,n,record,!wasPerfect&&perfectMonths.has(m))
 }
 $('dialog form').onsubmit=e=>{
  e.preventDefault();if(!+input.value)return
