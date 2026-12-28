@@ -50,7 +50,35 @@ function updateMonths(){
   list.append(b)
  }
 }
-function congratulate(m,record,n){
+function flyover(count){
+ const fleet=el('fleet')
+ fleet.replaceChildren()
+ const size=count>=12?7:count>=6?5:Math.min(count,3)
+ const colors=['#baff66','#84f5dc','#ffdc80','#c2afff']
+ const accent=count>=12?'#ffcf65':colors[(count-1)%colors.length]
+ el('victory').style.setProperty('--accent',accent)
+ el('milestone').textContent='PERFECT MONTH  ·  #'+count
+ for(let i=0;i<size;i++){
+  const jet=document.createElement('div')
+  const rank=Math.ceil(i/2)
+  jet.className='jet'
+  jet.style.setProperty('--lane',rank*(i%2?1:-1))
+  jet.style.setProperty('--rank',rank)
+  jet.style.setProperty('--ink',i===0?accent:i%2?'#baff66':count>=12?'#fff0c1':'#82e8ff')
+  jet.innerHTML=`<svg viewBox="0 0 120 70">
+   <path fill="#405368" d="M22 35 6 13 16 13 39 29 62 30 33 2 45 2 89 29 112 35 89 41 45 68 33 68 62 40 39 41 16 57 6 57Z"/>
+   <path fill="#e1ecf6" d="M31 31 6 13 15 13 44 29 59 29 34 2 44 2 87 28 87 42 44 67 34 67 59 41 44 41 15 56 6 56 31 39Z"/>
+   <path fill="currentColor" d="M34 2 44 2 57 10 42 10ZM34 67 44 67 57 59 42 59ZM6 13 15 13 24 18 13 18ZM6 56 15 56 24 51 13 51Z"/>
+   <path fill="#8297ac" d="M14 30Q83 22 118 35Q83 48 14 40Z"/>
+   <path fill="white" d="M14 30Q83 22 118 35H14Z"/>
+   <path fill="#192d40" d="M71 35Q81 25 99 35Q81 45 71 35Z"/>
+   <path fill="currentColor" d="M74 34Q82 29 94 34ZM12 32H62L20 38H12Z"/>
+  </svg>`
+  fleet.append(jet)
+ }
+}
+function congratulate(m,record,n,count=perfectMonths.size){
+ flyover(count)
  const date=new Date(m+'-01T12:00')
  el('victoryText').textContent=format(date,{month:'long',year:'numeric'})+' · Every goal met'+(record?' · New PR '+n:'')
  const sparks=el('sparks')
@@ -67,6 +95,7 @@ function congratulate(m,record,n){
 function clearFeedback(){
  el('victory').className=''
  el('sparks').replaceChildren()
+ el('fleet').replaceChildren()
  clearTimeout(feedbackTimer)
  $('main').classList.remove('pulse','champion')
  el('feedback').className=''
@@ -77,7 +106,7 @@ function celebrate(k,n,record,won){
  void el('feedback').offsetWidth
  if(won){
   congratulate(k.slice(0,7),record,n)
-  feedbackTimer=setTimeout(clearFeedback,3600)
+  feedbackTimer=setTimeout(clearFeedback,4900)
   return
  }
  el('message').textContent=record?'New PR · '+n+' reps':'✓  +'+n+(n===1?' push-up':' push-ups')
