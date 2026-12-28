@@ -118,6 +118,7 @@ function celebrate(k,n,record,won){
 function save(){
  try{localStorage.setItem('repday',JSON.stringify(data))}
  catch{data=load();alert('Unable to save. Check your browser storage settings.');render();return false}
+ if(typeof mirrorLog==='function')mirrorLog()
  render();return true
 }
 function entries(id,k){
@@ -274,6 +275,7 @@ el('file').onchange=async e=>{
   const count=Object.values(restored.days).flat().length
   if(!confirm('Restore '+count+' sets and the saved goals? This replaces all sets and goals in this browser. Save a backup first if you want to keep them.'))return
   localStorage.setItem('repday',JSON.stringify(restored))
+  if(typeof mirrorLog==='function')mirrorLog()
   data=restored;lastSize();render()
   status.textContent='Backup restored.'
  }catch{status.textContent='Could not restore. Check the backup file and available storage.'}
