@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang=en><head><meta charset=utf-8><title>Repday – Push-up tracker</title>
+<meta name=viewport content="width=device-width, initial-scale=1"><meta name=theme-color content="#101214"><link rel=manifest href=app.webmanifest><link rel=icon href=icon.svg><link rel=apple-touch-icon href=icon.png>
+<style>
+@font-face{font-family:DM;src:url(dm.ttf)}
+*{box-sizing:border-box}body{background:#101214;color:#fafbfc;font:16px DM,system-ui;margin:0;--lime:#baff66;--muted:#abb1b6;--line:#303437;--surface:#1a1d20;color-scheme:dark}
+main{width:min(1020px,93%);margin:auto;padding-bottom:32px}
+header,.row,.brand,button,.legend,.empty{display:flex;align-items:center}header,.row{justify-content:space-between}
+header{height:108px}.brand{gap:11px;font-size:1.75rem;font-weight:900;letter-spacing:-1.6px;font-style:italic}.brand img{width:37px}
+button,input{font:inherit;color:inherit}button{justify-content:center;cursor:pointer;background:#272b2e;border:1px solid #363a3d;border-radius:14px;min-height:44px;font-weight:650;gap:8px;touch-action:manipulation}button:active{transform:scale(.97)}button:hover:enabled{filter:brightness(1.13)}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.streak{display:flex;align-items:center;gap:7px;border-radius:24px;padding:10px 15px;background:#1e2123;font-size:.9rem;font-weight:600}.streak svg,.accent{color:var(--lime)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+section,dialog{background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.hero{display:flex;flex-direction:column}.scene{position:relative;isolation:isolate;flex:1;display:grid;grid-template-rows:auto 1fr;padding:26px 26px 0}
+canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+h1,h2,p{margin:0}h1{font-size:1.65rem;letter-spacing:-1px}h2{font-size:1.25rem;letter-spacing:-.6px}p,small,.legend,.week,.empty{color:var(--muted);font-size:.9rem}p{margin-top:4px}
+#goal{background:#ffffff0b;border-color:#ffffff21;padding:0 13px;border-radius:24px;font-size:.9rem}#goal svg{width:16px}
+.dial{width:min(84%,330px);aspect-ratio:1;position:relative;display:grid;place-items:center;place-self:center;margin:20px 0 50px}
+.dial>svg{position:absolute;width:100%;height:100%;transform:rotate(-90deg);stroke-width:10}
+#arc{transition:stroke-dasharray .45s}
+.center{text-align:center}.count{font-size:clamp(4rem,8vw,6.25rem);font-weight:800;line-height:1;letter-spacing:-.065em;padding-right:.06em}
+.label{text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;font-weight:700;color:#d4dcdc;margin:6px 0 18px}
+#left{font-weight:650;color:var(--lime);font-size:.95rem}
+.controls{padding:10px 26px 26px}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.quick button{height:52px;font-size:1.1rem}
+.primary{width:100%;background:var(--lime);color:#141b11;height:56px;font-weight:800;border:none;font-size:1.05rem}
+aside{display:flex;flex-direction:column;gap:20px}aside section,dialog{padding:24px}.nav{display:flex;gap:6px}.nav button,.close{background:transparent;min-height:36px;width:36px;border-radius:50%}
+.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:7px}.week{margin:24px 0 13px;font-weight:600;font-size:.8rem}
+.grid button{border:1px solid transparent;min-height:40px;height:44px;border-radius:11px;font-size:.95rem;background:#25292c}
+.grid button:disabled{background:#1f2225;color:#757c82;cursor:auto}.grid .partial,.partial{background:#30462d;color:#c5f8a0}.grid .done,.done{background:var(--lime);color:#12200f}.grid .today{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+.legend{display:flex;gap:18px;border-top:1px solid var(--line);padding-top:18px;margin-top:20px;font-size:.81rem}.legend span{display:flex;align-items:center;gap:7px}i{display:block;width:12px;height:12px;border-radius:4px;border:1px solid #ffffff20}.outline{border-color:var(--lime)}
+.log{flex:1}.empty{justify-content:center;gap:9px;min-height:88px}.entry{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.entry button{border:none;background:none;color:var(--muted);width:42px}
+#sets,#history{max-height:200px;overflow:auto}dialog{color:inherit;width:min(92%,390px);max-height:90dvh;overflow:auto}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}input{display:block;background:#111416;border:1px solid #474c50;border-radius:14px;width:100%;text-align:center;font-size:2rem;padding:12px;margin:20px 0}#note{margin-top:12px}
+@media(max-width:800px){main{width:min(94%,510px)}header{height:74px;padding:0 4px}.brand{font-size:1.45rem}.brand img{width:32px}.layout{grid-template-columns:1fr;gap:16px}.scene{padding:18px 18px 0}.dial{width:min(68vw,280px);margin:14px 0 30px}.count{font-size:4.7rem}.controls,aside section{padding:18px}.controls{padding-top:6px}.quick{gap:7px;margin-bottom:10px}.quick button{height:46px}.primary{height:50px}.grid,.week{gap:4px}.grid button{height:40px}.legend{gap:12px;font-size:.77rem}h1{font-size:1.4rem}.streak{padding:8px 11px}.label{margin-bottom:10px}}
+</style></head>
+<body><main><header><div class=brand><img src=icon.svg alt="">Repday</div><div class=streak><svg viewBox="0 0 24 24"><path d="M12 22c5 0 8-3 8-8 0-3-1-5-3-7 0 3-2 4-2 4 0-5-3-8-6-9 2 6-5 7-5 13 0 4 4 7 8 7Z"/><path d="M12 22c-5-2-2-6 0-8 1 3 6 5 0 8Z"/></svg><span id=streak></span></div></header>
+<div class=layout><section class=hero><div class=scene><canvas></canvas><div class=row><div><h1>Today</h1><p id=date></p></div><button id=goal><span id=target></span><svg viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg></button></div>
+<div class=dial><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="141" stroke="#ffffff24"/><circle id=arc cx="150" cy="150" r="141" pathLength="100" stroke="#baff66" stroke-dasharray="0 100"/></svg>
+<div class=center aria-live=polite><div class=count id=count>0</div><div class=label>Push-ups</div><div id=left></div></div></div></div>
+<div class=controls><div class=quick><button>+5</button><button>+10</button><button>+15</button><button>+20</button></div><button id=custom class=primary><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>Log push-ups</button></div></section>
+<aside><section><div class=row><h2 id=month></h2><div class=nav><button id=prev aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button id=next aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+<div class=week><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div id=grid class=grid></div><div class=legend><span><i class=done></i>Goal met</span><span><i class=partial></i>In progress</span><span><i class=outline></i>Today</span></div></section>
+<section class=log><div class=row><h2>Today’s sets</h2><small id=number></small></div><div id=sets></div></section></aside></div></main>
+<dialog><form><div class=row><h2 id=heading></h2><button class=close type=button aria-label=Close>✕</button></div><p id=note></p><div id=history></div><input required inputmode=numeric pattern="[0-9]*[1-9][0-9]*" maxlength=5 placeholder="0" aria-label="Number of push-ups" title="Enter a whole number above zero"><button class=primary id=submit></button></form></dialog>
+<script src=mountains.js></script><script src=app.js></script></body></html>
