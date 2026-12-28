@@ -6,13 +6,14 @@ let data=load(),today,month,selected
 const goal=k=>data.goals[Object.keys(data.goals).sort().reverse().find(x=>x<=k)]||100
 const sets=k=>data.days[k]||[]
 const total=k=>sets(k).reduce((a,s)=>a+s.n,0)
+const recordSets=new Set()
 let best=0,records=new Map(),feedbackTimer
 function computeRecords(){
- best=0;records.clear()
+ best=0;records.clear();recordSets.clear()
  for(const k of Object.keys(data.days).sort()){
   if(k>today)break
   for(const set of sets(k)){
-   if(set.n>best){best=set.n;records.set(k,best)}
+   if(set.n>best){best=set.n;records.set(k,best);recordSets.add(set)}
   }
  }
  el('pr').textContent='PR '+(best||'–')
@@ -48,7 +49,8 @@ function entries(id,k){
  if(!sets(k).length)box.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>No sets logged yet</div>'
  sets(k).slice().reverse().forEach(s=>{
  let row=document.createElement('div');row.className='row entry'
- row.innerHTML='<strong>'+s.n+' push-ups</strong><small></small><button type="button" aria-label="Delete set"><svg viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7"/></svg></button>'
+ const badge=recordSets.has(s)?'<span class="repPR">Rep PR</span>':''
+ row.innerHTML='<strong>'+s.n+(s.n===1?' push-up':' push-ups')+badge+'</strong><small></small><button type="button" aria-label="Delete set"><svg viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7"/></svg></button>'
  row.querySelector('small').textContent=s.time
  row.querySelector('button').onclick=()=>{
  const box=el('deleteBox')
@@ -103,17 +105,19 @@ function calendar(){
  el('fill').style.width=(100*hits/days)+'%'
 }
 function details(k){
- el('heading').textContent=k===today?'Log push-ups':format(new Date(k+'T12:00'),{day:'numeric',month:'long',year:'numeric'})
+ el('heading').textContent=k===today?'Today’s sets':format(new Date(k+'T12:00'),{day:'numeric',month:'long',year:'numeric'})
  el('note').textContent=total(k)+' of '+goal(k)+' push-ups'
  if(records.has(k))el('note').textContent+=' · PR '+records.get(k)+' reps'
- if(k!==today)entries('history',k)
+ entries('history',k)
 }
 function openForm(k){
  selected=k;el('history').replaceChildren()
  if(k)details(k)
  else{el('heading').textContent='Daily goal';el('note').textContent='Push-ups per day, starting today. Past goals stay the same.'}
  input.value=k?'':goal(today);el('submit').textContent=k?'Add set':'Save goal'
- modal.showModal();input.focus();input.select()
+ modal.showModal()
+ if(k){$('.close').focus({preventScroll:true});el('history').scrollTop=0}
+ else{input.focus();input.select()}
 }
 function add(k,n){
  const record=n>best;

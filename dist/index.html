@@ -85,6 +85,8 @@ summary{cursor:pointer;padding:12px}details .row{justify-content:center;gap:12px
 @media(max-width:420px){.streak{font-size:.78rem;padding:8px;gap:4px}.streak svg{width:16px}#best{gap:4px;padding-right:8px;margin-right:2px}.legend{gap:9px;font-size:.75rem}.legend span{gap:5px}}
 @media(max-width:360px){.brand{font-size:1.15rem;gap:5px}.brand img{width:26px}.streak{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}.champion .ray,.pulse .dial:after{display:none}#feedback.show{opacity:1}}
+.repPR{display:inline-block;margin-left:7px;vertical-align:middle;color:var(--gold);background:#ffda8315;border-radius:6px;padding:3px 6px;font-size:.75rem;line-height:1.2;white-space:nowrap}
+#history{max-height:36dvh}
 </style></head>
 <body><main><header><div class=brand><img src=icon.svg alt="">Repday</div><div class=streak><span id=best title="Personal record in a single set"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-4 1h8"/></svg><span id=pr></span></span><svg viewBox="0 0 24 24"><path d="M12 22c5 0 8-3 8-8 0-3-1-5-3-7 0 3-2 4-2 4 0-5-3-8-6-9 2 6-5 7-5 13 0 4 4 7 8 7Z"/><path d="M12 22c-5-2-2-6 0-8 1 3 6 5 0 8Z"/></svg><span id=streak></span></div></header>
 <div class=layout><section class=hero><div class=scene><canvas></canvas><div class=row><div><h1>Today</h1><p id=date></p></div><button id=goal><span id=target></span><svg viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg></button></div>
@@ -102,7 +104,7 @@ summary{cursor:pointer;padding:12px}details .row{justify-content:center;gap:12px
 <p>Sets and goals are stored only in this browser. Save a copy before clearing site data or changing phones.</p>
 <div class=row><button id=backup>Save backup</button><button id=restore>Restore file</button></div>
 <input hidden id=file type=file accept=".json,application/json"><p id=status role=status></p></details></main>
-<dialog><form><div class=row><h2 id=heading></h2><button class=close type=button aria-label=Close>✕</button></div><p id=note></p><div id=history></div><input required inputmode=numeric pattern="[0-9]*[1-9][0-9]*" maxlength=5 placeholder="0" aria-label="Number of push-ups" title="Enter a whole number above zero"><button class=primary id=submit></button></form></dialog>
+<dialog><form><div class=row><h2 id=heading></h2><button class=close autofocus type=button aria-label=Close>✕</button></div><p id=note></p><div id=history></div><input required inputmode=numeric pattern="[0-9]*[1-9][0-9]*" maxlength=5 placeholder="0" aria-label="Number of push-ups" title="Enter a whole number above zero"><button class=primary id=submit></button></form></dialog>
 <dialog id=deleteBox aria-labelledby=deleteTitle aria-describedby=deleteText>
 <svg viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7"/></svg>
 <h2 id=deleteTitle>Delete this set?</h2><p id=deleteText></p>
