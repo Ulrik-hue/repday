@@ -1,4 +1,4 @@
-const $=q=>document.querySelector(q), el=id=>$('#'+id), modal=$('dialog'),input=$('input')
+const $=q=>document.querySelector(q), el=id=>$('#'+id), modal=$('dialog'),input=$('dialog input')
 const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const format=(d,opts)=>d.toLocaleDateString('en-GB',opts)
 const load=()=>JSON.parse(localStorage.getItem('repday')||'{"goals":{},"days":{}}')
@@ -43,15 +43,22 @@ function render(){
  entries('sets',k);calendar()
 }
 function calendar(){
+ let hits=0,days=0
  let grid=el('grid');grid.replaceChildren()
  el('month').textContent=format(month,{month:'long',year:'numeric'})
  for(let d=new Date(month);d.getMonth()===month.getMonth();d.setDate(d.getDate()+1)){
  let k=key(d),b=document.createElement('button'),n=total(k),g=goal(k)
+ days++;if(k<=today&&n>=g)hits++
  b.textContent=d.getDate();b.disabled=k>today
  if(d.getDate()===1)b.style.gridColumnStart=(d.getDay()+6)%7+1
  b.className=(n>=g?'done':n?'partial':'')+(k===today?' today':'')
  b.title=k+' · '+n+' / '+g+' push-ups';b.setAttribute('aria-label',b.title)
  b.onclick=()=>openForm(k);grid.append(b)}
+ const perfect=hits===days
+ el('monthly').className=perfect?'perfect':''
+ el('achievement').textContent=perfect?'✓ Perfect month':'Days on target'
+ el('score').textContent=hits+' / '+days
+ el('fill').style.width=(100*hits/days)+'%'
 }
 function details(k){
  el('heading').textContent=k===today?'Log push-ups':format(new Date(k+'T12:00'),{day:'numeric',month:'long',year:'numeric'})
@@ -68,18 +75,79 @@ function openForm(k){
 function add(k,n){
  (data.days[k]??=[]).push({n,time:k===key(new Date())?new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''});save()
 }
-$('form').onsubmit=e=>{
+$('dialog form').onsubmit=e=>{
  e.preventDefault();if(!+input.value)return
  if(selected)add(selected,+input.value)
  else{data.goals[key(new Date())]=+input.value;save()}
  modal.close()
 }
 $('.close').onclick=()=>modal.close()
-el('custom').onclick=()=>openForm(key(new Date()))
+
 el('goal').onclick=()=>openForm(null)
-document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>add(key(new Date()),+b.textContent))
+const amount=el('amount'),slider=el('slider')
+function updateSize(value){
+ amount.value=value
+ const n=Number(value)
+ const valid=/^[0-9]{1,5}$/.test(value)&&n>0
+ el('custom').disabled=!valid
+ el('custom').textContent=valid?'Log '+n+(n===1?' push-up':' push-ups'):'Enter a set size'
+ if(valid){
+ slider.max=Math.max(60,n,Number(slider.max))
+ slider.value=n
+ }
+ el('minus').disabled=n<=1
+ el('plus').disabled=n>=99999
+}
+function lastSize(){
+ const day=Object.keys(data.days).filter(k=>sets(k).length).sort().pop()
+ slider.max=60
+ updateSize(sets(day).at(-1)?.n||20)
+}
+lastSize()
+amount.onclick=()=>amount.select()
+amount.oninput=()=>updateSize(amount.value)
+slider.oninput=()=>updateSize(slider.value)
+el('minus').onclick=()=>updateSize(Math.max(1,(+amount.value||1)-1))
+el('plus').onclick=()=>updateSize(Math.min(99999,(+amount.value||0)+1))
+el('logger').onsubmit=e=>{
+ e.preventDefault()
+ if(!el('custom').disabled){add(key(new Date()),+amount.value);amount.blur()}
+}
 for(let id of ['next','prev'])el(id).onclick=()=>{month.setMonth(month.getMonth()+(id==='next'?1:-1));calendar()}
 window.onstorage=()=>{data=load();render();if(modal.open&&selected)details(selected)}
 document.onvisibilitychange=()=>{if(!document.hidden)render()}
 setInterval(()=>{if(today!==key(new Date()))render()},1000)
 render()
+
+el('backup').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({repday:1,...data})],{type:'application/json'}))
+ link.download='Repday-'+today+'.json'
+ document.body.append(link);link.click();link.remove()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function readBackup(text){
+ const {repday,goals,days}=JSON.parse(text)
+ const validDate=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&key(new Date(k+'T12:00'))===k
+ const validNumber=n=>Number.isInteger(n)&&n>=1&&n<=99999
+ const validMap=m=>m&&typeof m==='object'&&!Array.isArray(m)&&Object.keys(m).every(validDate)
+ if(repday!==1||!validMap(goals)||!validMap(days)||!Object.values(goals).every(validNumber))throw Error()
+ for(const list of Object.values(days)){
+  if(!Array.isArray(list)||!list.every(s=>validNumber(s.n)&&typeof s.time==='string'&&s.time.length<=20))throw Error()
+ }
+ return {goals,days}
+}
+el('restore').onclick=()=>el('file').click()
+el('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ const status=el('status');status.textContent=''
+ try{
+  const restored=readBackup(await file.text())
+  const count=Object.values(restored.days).flat().length
+  if(!confirm('Restore '+count+' sets and the saved goals? This replaces all sets and goals in this browser. Save a backup first if you want to keep them.'))return
+  localStorage.setItem('repday',JSON.stringify(restored))
+  data=restored;lastSize();render()
+  status.textContent='Backup restored.'
+ }catch{status.textContent='Could not restore. Check the backup file and available storage.'}
+}
