@@ -53,7 +53,7 @@ function entries(id,k){
  row.querySelector('button').onclick=()=>{
  const box=el('deleteBox')
  const day=format(new Date(k+'T12:00'),{day:'numeric',month:'short',year:'numeric'})
- el('deleteText').textContent='Remove '+s.n+(s.n===1?' push-up':' push-ups')+' from '+day+(s.time?' at '+s.time:'')+'? This can’t be undone.'
+ el('deleteText').textContent='Remove '+s.n+(s.n===1?' push-up':' push-ups')+' from '+day+(s.time?' at '+s.time:'')+'?'
  el('cancelDelete').onclick=()=>box.close()
  el('remove').onclick=()=>{
   box.close()
