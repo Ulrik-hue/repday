@@ -6,10 +6,42 @@ let data=load(),today,month,selected
 const goal=k=>data.goals[Object.keys(data.goals).sort().reverse().find(x=>x<=k)]||100
 const sets=k=>data.days[k]||[]
 const total=k=>sets(k).reduce((a,s)=>a+s.n,0)
+let best=0,records=new Map(),feedbackTimer
+function computeRecords(){
+ best=0;records.clear()
+ for(const k of Object.keys(data.days).sort()){
+  if(k>today)break
+  for(const set of sets(k)){
+   if(set.n>best){best=set.n;records.set(k,best)}
+  }
+ }
+ el('pr').textContent='PR '+(best||'–')
+}
+for(let i=0;i<24;i++){
+ const ray=document.createElement('span')
+ ray.className='ray'
+ ray.style.setProperty('--angle',i*15+'deg')
+ $('.dial').append(ray)
+}
+function clearFeedback(){
+ clearTimeout(feedbackTimer)
+ $('main').classList.remove('pulse','champion')
+ el('feedback').className=''
+ el('message').textContent=''
+}
+function celebrate(k,n,record){
+ clearFeedback()
+ void el('feedback').offsetWidth
+ el('message').textContent=record?'New PR · '+n+' reps':'✓  +'+n+(n===1?' push-up':' push-ups')
+ el('feedback').className=record?'show gold':'show'
+ if(k===today)$('main').classList.add('pulse')
+ if(record)$('main').classList.add('champion')
+ feedbackTimer=setTimeout(clearFeedback,record?2400:1500)
+}
 function save(){
  try{localStorage.setItem('repday',JSON.stringify(data))}
- catch{data=load();alert('Unable to save. Check your browser storage settings.')}
- render()
+ catch{data=load();alert('Unable to save. Check your browser storage settings.');render();return false}
+ render();return true
 }
 function entries(id,k){
  let box=el(id);box.replaceChildren()
@@ -19,10 +51,19 @@ function entries(id,k){
  row.innerHTML='<strong>'+s.n+' push-ups</strong><small></small><button type="button" aria-label="Delete set"><svg viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7"/></svg></button>'
  row.querySelector('small').textContent=s.time
  row.querySelector('button').onclick=()=>{
- if(confirm('Delete this set of '+s.n+' push-ups?')){
- data.days[k]=sets(k).filter(x=>x!==s);save()
- if(modal.open)details(k)
- }}
+ const box=el('deleteBox')
+ const day=format(new Date(k+'T12:00'),{day:'numeric',month:'short',year:'numeric'})
+ el('deleteText').textContent='Remove '+s.n+(s.n===1?' push-up':' push-ups')+' from '+day+(s.time?' at '+s.time:'')+'? This can’t be undone.'
+ el('cancelDelete').onclick=()=>box.close()
+ el('remove').onclick=()=>{
+  box.close()
+  if(!sets(k).includes(s))return
+  data.days[k]=sets(k).filter(x=>x!==s);save()
+  if(modal.open)details(k)
+  clearFeedback()
+ }
+ box.showModal()
+ }
  box.append(row)})
 }
 function render(){
@@ -40,7 +81,7 @@ function render(){
  el('streak').textContent=streak+'-day streak'
  let size=sets(k).length
  el('number').textContent=size+(size===1?' set':' sets')
- entries('sets',k);calendar()
+ computeRecords();entries('sets',k);calendar()
 }
 function calendar(){
  let hits=0,days=0
@@ -52,7 +93,8 @@ function calendar(){
  b.textContent=d.getDate();b.disabled=k>today
  if(d.getDate()===1)b.style.gridColumnStart=(d.getDay()+6)%7+1
  b.className=(n>=g?'done':n?'partial':'')+(k===today?' today':'')
- b.title=k+' · '+n+' / '+g+' push-ups';b.setAttribute('aria-label',b.title)
+ if(records.has(k))b.className+=' record'
+ b.title=k+' · '+n+' / '+g+' push-ups'+(records.has(k)?' · PR '+records.get(k):'');b.setAttribute('aria-label',b.title)
  b.onclick=()=>openForm(k);grid.append(b)}
  const perfect=hits===days
  el('monthly').className=perfect?'perfect':''
@@ -63,6 +105,7 @@ function calendar(){
 function details(k){
  el('heading').textContent=k===today?'Log push-ups':format(new Date(k+'T12:00'),{day:'numeric',month:'long',year:'numeric'})
  el('note').textContent=total(k)+' of '+goal(k)+' push-ups'
+ if(records.has(k))el('note').textContent+=' · PR '+records.get(k)+' reps'
  if(k!==today)entries('history',k)
 }
 function openForm(k){
@@ -73,7 +116,9 @@ function openForm(k){
  modal.showModal();input.focus();input.select()
 }
 function add(k,n){
- (data.days[k]??=[]).push({n,time:k===key(new Date())?new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''});save()
+ const record=n>best;
+ (data.days[k]??=[]).push({n,time:k===key(new Date())?new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''})
+ if(save())celebrate(k,n,record)
 }
 $('dialog form').onsubmit=e=>{
  e.preventDefault();if(!+input.value)return
