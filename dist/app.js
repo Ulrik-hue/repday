@@ -92,7 +92,7 @@ function updateSize(value){
  el('custom').disabled=!valid
  el('custom').textContent=valid?'Log '+n+(n===1?' push-up':' push-ups'):'Enter a set size'
  if(valid){
- slider.max=Math.max(60,n,Number(slider.max))
+ slider.max=Math.max(100,n,Number(slider.max))
  slider.value=n
  }
  el('minus').disabled=n<=1
@@ -100,7 +100,7 @@ function updateSize(value){
 }
 function lastSize(){
  const day=Object.keys(data.days).filter(k=>sets(k).length).sort().pop()
- slider.max=60
+ slider.max=100
  updateSize(sets(day).at(-1)?.n||20)
 }
 lastSize()
